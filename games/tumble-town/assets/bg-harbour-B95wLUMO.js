@@ -1,0 +1,1 @@
+var e=new URL(`bg-harbour-DeGnJ3pV.webp`,import.meta.url).href;export{e as default};

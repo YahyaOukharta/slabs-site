@@ -1,0 +1,1 @@
+var e=new URL(`bg-desert-CAOnKSt-.webp`,import.meta.url).href;export{e as default};

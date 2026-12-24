@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head><meta name="robots" content="noindex">
+    <script type="module" crossorigin src="./assets/polyfills-B8S8GJYY.js"></script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#f1e7d5" />
+    <title>Zellij</title>
+    <script type="module" crossorigin src="./assets/index-OAKRjRuN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BpXP5SF1.css">
+  </head>
+  <body>
+    <div id="root"></div>
+<!-- Paste right after <div id="root"></div> in index.html. Plain ES5 on purpose: it must run where the app bundle cannot. -->
+    <script>
+      // If the app fails to start, say why on screen instead of leaving a blank page.
+      // Builds made with VITE_DIAG=1 always show the report (for checks on remote test phones).
+      (function () {
+        var diag = '' === '1';
+        var lines = [];
+        var el;
+        function mounted() {
+          var root = document.getElementById('root');
+          return !!(root && root.childNodes.length);
+        }
+        function paint() {
+          if (!el) {
+            el = document.createElement('pre');
+            el.style.cssText = 'position:fixed;z-index:2147483647;left:0;right:0;top:0;max-height:100%;overflow:auto;margin:0;padding:56px 16px 16px;white-space:pre-wrap;word-break:break-word;font:12px/1.45 monospace;color:#f3e6cf;background:rgba(15,40,36,.92)';
+            el.addEventListener('click', function () { el.parentNode.removeChild(el); el = null; });
+            document.body.appendChild(el);
+          }
+          el.textContent = (mounted() ? 'Zellij diagnostics' : 'Zellij could not start.') + '\n\n' + lines.join('\n\n') + '\n\n' + navigator.userAgent;
+        }
+        function report(msg, always) {
+          lines.push(msg);
+          if (diag || always || !mounted()) paint();
+        }
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t !== window && (t.src || t.href)) report('Failed to load ' + (t.src || t.href));
+          else report((e.message || 'Script error') + (e.filename ? '\n' + e.filename + ':' + e.lineno + ':' + e.colno : ''));
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          report(String((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
+        });
+        if (diag) {
+          var ce = console.error;
+          console.error = function () {
+            report('console.error: ' + Array.prototype.slice.call(arguments).join(' '));
+            return ce.apply(console, arguments);
+          };
+        }
+        setTimeout(function () {
+          if (!mounted()) report('The game did not load within 8 seconds.', true);
+        }, 8000);
+      })();
+    </script>
+
+  </body>
+</html>
