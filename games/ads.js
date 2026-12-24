@@ -34,24 +34,26 @@
     }).catch(function () { return null; });
   }
   function within(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms, null); })]); }
-  function show(kind, wait) { // resolves true when the reward was earned
+  function show(kind, wait) { // true: reward earned, false: skipped, null: no ad was available
     if (busy) return Promise.resolve(false);
     busy = true;
     return within(load(kind), wait).then(function (ad) {
-      if (!ad) return false;
+      if (!ad) return null;
       return new Promise(function (done) {
         var earned = false, over = false;
-        function end() { if (over) return; over = true; loud(); done(earned); }
+        var seen = true;
+        function end() { if (over) return; over = true; loud(); done(seen ? earned : null); }
         ad.addEventListener('rewarded', function () { earned = true; });
         ad.addEventListener('closed', function () { setTimeout(end, 0); }); // a reward event may arrive in the same moment
-        ad.addEventListener('empty', end);
+        ad.addEventListener('empty', function () { seen = false; end(); });
         quiet();
-        try { ad.show(); } catch (e) { end(); }
+        try { ad.show(); } catch (e) { seen = false; end(); }
       });
-    }).then(function (r) { busy = false; return r; }, function () { busy = false; return false; });
+    }).then(function (r) { busy = false; return r; }, function () { busy = false; return null; });
   }
   window.webAds = {
-    rewarded: function () { return up ? show('rewarded', 6000) : undefined; },
+    // No ad in stock is not the player's fault: the reward is given. A skipped ad gives nothing.
+    rewarded: function () { return up ? show('rewarded', 6000).then(function (r) { return r !== false; }) : undefined; },
     interstitial: function () { return show('interstitial', 2500).then(function () {}); } // a short wait at most
   };
   (window.pgAdsCallbacks = window.pgAdsCallbacks || []).push(function () {
