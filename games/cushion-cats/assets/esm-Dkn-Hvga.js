@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-8VCzklsO.js","./index-kw0Qbf_j.js","./index-CWXViVPN.css"])))=>i.map(i=>d[i]);
+import{r as e,t}from"./index-kw0Qbf_j.js";var n=e(`App`,{web:()=>t(()=>import(`./web-8VCzklsO.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1,2]),import.meta.url)});export{n as App};
